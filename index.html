@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLA — Sparkling Soda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --cream:#FFF6EC; --ink:#14201B; --mango:#FF9E2C; --lime:#7BC950; --guava:#FF6B81; --teal:#0E5F4C;
+  }
+  body{ background:var(--cream); color:var(--ink); font-family:'Inter',sans-serif; overflow-x:hidden; }
+  .banner{ background:var(--ink); color:var(--cream); text-align:center; font-size:12px; letter-spacing:.12em; padding:8px 12px; text-transform:uppercase; }
+  header{ display:flex; justify-content:space-between; align-items:center; padding:18px 5vw; }
+  .logo{ font-family:'DM Serif Display',serif; font-size:34px; letter-spacing:.04em; }
+  .logo span{ color:var(--mango); }
+  nav a{ color:var(--ink); text-decoration:none; font-weight:600; margin-left:22px; font-size:15px; }
+  .cta{ background:var(--ink); color:var(--cream) !important; padding:10px 18px; border-radius:999px; }
+  /* HERO */
+  .hero{ position:relative; text-align:center; padding:34px 5vw 70px; }
+  .blob-wrap{ position:absolute; inset:0; display:flex; justify-content:center; align-items:flex-start; z-index:0; pointer-events:none; }
+  svg.blob{ width:min(560px,92vw); margin-top:-10px; opacity:.9; }
+  .hero-inner{ position:relative; z-index:1; }
+  .kicker{ letter-spacing:.3em; font-size:12px; font-weight:800; text-transform:uppercase; color:var(--teal); }
+  h1{ font-family:'DM Serif Display',serif; font-size:clamp(52px,11vw,118px); line-height:.98; margin:14px 0 8px; }
+  h1 .word{ display:inline-block; }
+  .sub{ font-size:clamp(16px,2.4vw,21px); max-width:520px; margin:10px auto 26px; color:#3c4a44; }
+  .hero-btns a{ display:inline-block; text-decoration:none; font-weight:800; padding:14px 26px; border-radius:999px; margin:4px; }
+  .btn-dark{ background:var(--ink); color:var(--cream); }
+  .btn-light{ border:2px solid var(--ink); color:var(--ink); }
+  /* CAN */
+  .can-stage{ display:flex; justify-content:center; margin-top:36px; }
+  .can{ width:150px; height:250px; border-radius:26px 26px 30px 30px; position:relative;
+    background:linear-gradient(160deg,#FFB84D, var(--mango) 55%, #E07F13);
+    box-shadow:inset -18px 0 26px rgba(0,0,0,.18), inset 10px 0 18px rgba(255,255,255,.35), 0 30px 40px rgba(20,32,27,.25); }
+  .can:before{ content:""; position:absolute; top:0; left:0; right:0; height:20px; border-radius:26px 26px 0 0;
+    background:linear-gradient(180deg,#d9d9d9,#b9b9b9); }
+  .can .brand{ position:absolute; top:64px; width:100%; text-align:center; font-family:'DM Serif Display',serif; font-size:40px; color:#fff; letter-spacing:.05em; }
+  .can .flav{ position:absolute; top:118px; width:100%; text-align:center; font-weight:800; letter-spacing:.28em; font-size:12px; color:#fff; text-transform:uppercase; }
+  .can .bub{ position:absolute; border-radius:50%; background:rgba(255,255,255,.35); }
+  /* STATS split-flap style */
+  .stats{ display:flex; justify-content:center; gap:5vw; flex-wrap:wrap; padding:26px 5vw 6px; text-align:center; }
+  .stat b{ font-family:'DM Serif Display',serif; font-size:clamp(30px,5vw,44px); display:block; }
+  .stat span{ font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:#5a6a63; }
+  /* FLAVORS */
+  .flavors{ padding:64px 5vw 30px; }
+  .flavors h2{ font-family:'DM Serif Display',serif; font-size:clamp(34px,6vw,54px); text-align:center; margin-bottom:8px; }
+  .flavors p.lead{ text-align:center; color:#3c4a44; margin-bottom:34px; }
+  .cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; max-width:1020px; margin:0 auto; }
+  .card{ border-radius:22px; padding:28px 22px 30px; color:#fff; position:relative; overflow:hidden; }
+  .card.mango{ background:linear-gradient(165deg,#FFB84D,#F08C12); }
+  .card.lime{ background:linear-gradient(165deg,#9BD96E,#57A639); }
+  .card.guava{ background:linear-gradient(165deg,#FF8FA3,#F04A68); }
+  .card h3{ font-family:'DM Serif Display',serif; font-size:30px; margin-bottom:6px; }
+  .card p{ font-size:14.5px; line-height:1.5; opacity:.95; }
+  .card .price{ margin-top:16px; font-weight:800; font-size:19px; }
+  .mini-can{ width:52px; height:88px; border-radius:9px; background:rgba(255,255,255,.28); position:absolute; right:18px; top:22px;
+    box-shadow:inset -6px 0 10px rgba(0,0,0,.15); }
+  .mini-can:before{ content:""; position:absolute; top:0; left:0; right:0; height:8px; background:#cfcfcf; border-radius:9px 9px 0 0; }
+  /* STORY */
+  .story{ padding:64px 5vw; max-width:760px; margin:0 auto; text-align:center; }
+  .story h2{ font-family:'DM Serif Display',serif; font-size:clamp(30px,5.4vw,46px); margin-bottom:14px; }
+  .story p{ color:#3c4a44; line-height:1.65; font-size:17px; }
+  /* MAP / FIND */
+  .find{ background:var(--teal); color:#EFFFF8; padding:60px 5vw 70px; text-align:center; }
+  .find h2{ font-family:'DM Serif Display',serif; font-size:clamp(30px,5.4vw,46px); margin-bottom:10px; }
+  .find p{ opacity:.9; margin-bottom:28px; }
+  .mapbox{ max-width:760px; margin:0 auto; background:#0A4636; border-radius:20px; padding:30px 22px; }
+  .mapbox svg{ width:100%; height:auto; }
+  .areas{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:20px; }
+  .areas span{ border:1.5px solid rgba(255,255,255,.55); padding:8px 16px; border-radius:999px; font-size:13.5px; font-weight:600; }
+  footer{ background:var(--ink); color:var(--cream); text-align:center; padding:30px 5vw; font-size:14px; }
+  footer .logo{ font-size:26px; }
+  @media (max-width:760px){
+    .cards{ grid-template-columns:1fr; }
+    nav a:not(.cta){ display:none; }
+    .can{ width:128px; height:214px; }
+  }
+</style>
+</head>
+<body>
+<div class="banner">Sample design by Seba Sites · Fake brand, built as a test</div>
+<header>
+  <div class="logo">OLA<span>.</span></div>
+  <nav>
+    <a href="#flavors">Flavors</a>
+    <a href="#story">Our story</a>
+    <a href="#find">Find OLA</a>
+    <a class="cta" href="#find">Get a price</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="blob-wrap">
+    <svg class="blob" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFD9A0"/><stop offset="55%" stop-color="#FFB84D"/><stop offset="100%" stop-color="#FF8FA3"/>
+        </linearGradient>
+      </defs>
+      <path id="blobPath" fill="url(#bg1)" d="M300,60 C410,60 520,150 530,270 C540,390 460,520 320,535 C190,549 75,460 66,330 C57,205 180,60 300,60 Z"/>
+    </svg>
+  </div>
+  <div class="hero-inner">
+    <div class="kicker">Sparkling soda · Miami</div>
+    <h1 id="headline">Real fruit.<br>Zero boring.</h1>
+    <p class="sub">OLA is a small-batch sparkling soda made with real fruit and half the sugar. Cold, bright, and gone in four sips.</p>
+    <div class="hero-btns">
+      <a class="btn-dark" href="#flavors">See the flavors</a>
+      <a class="btn-light" href="#find">Find a store</a>
+    </div>
+    <div class="can-stage">
+      <div class="can" id="heroCan">
+        <div class="brand">OLA</div>
+        <div class="flav">Mango</div>
+        <div class="bub" style="width:14px;height:14px;left:26px;top:170px;"></div>
+        <div class="bub" style="width:9px;height:9px;left:100px;top:190px;"></div>
+        <div class="bub" style="width:18px;height:18px;left:66px;top:205px;"></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-count="6">0</b><span>Grams of sugar</span></div>
+      <div class="stat"><b data-count="100">0</b><span>% Real fruit</span></div>
+      <div class="stat"><b data-count="42">0</b><span>Stores in Miami</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="flavors" id="flavors">
+  <h2>Three flavors. No filler.</h2>
+  <p class="lead">Every can starts with fruit you can name. Hover, tap, taste.</p>
+  <div class="cards">
+    <div class="card mango">
+      <div class="mini-can"></div>
+      <h3>Mango</h3>
+      <p>Alphonso mango with a squeeze of lime. The one that started it all, sweet first and bright at the end.</p>
+      <div class="price">$1.99 / can</div>
+    </div>
+    <div class="card lime">
+      <div class="mini-can"></div>
+      <h3>Key Lime</h3>
+      <p>Florida key lime, sharp and clean. Tastes like the last day of summer, in a good way.</p>
+      <div class="price">$1.99 / can</div>
+    </div>
+    <div class="card guava">
+      <div class="mini-can"></div>
+      <h3>Guava</h3>
+      <p>Pink guava with a whisper of mint. Soft, floral, and the first one to sell out every weekend.</p>
+      <div class="price">$1.99 / can</div>
+    </div>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <h2>Born in a Miami kitchen.</h2>
+  <p>OLA started as a Sunday experiment: fruit from the Redland, soda water, and a family that would not stop asking for more. Two years later the recipe is the same. The kitchen is just bigger.</p>
+</section>
+
+<section class="find" id="find">
+  <h2>Find OLA near you</h2>
+  <p>We deliver across Miami-Dade, and these neighborhoods always have it cold.</p>
+  <div class="mapbox">
+    <svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" aria-label="Stylized service area map">
+      <g fill="none" stroke="#FFD9A0" stroke-width="2" opacity="0.85">
+        <path d="M20,240 C140,200 200,260 320,210 C440,160 520,200 680,120"/>
+        <path d="M40,90 C180,140 260,80 400,120 C520,155 600,110 670,60"/>
+        <path d="M120,290 C180,180 160,120 240,40"/>
+        <path d="M360,280 C380,190 340,120 420,30"/>
+        <path d="M560,270 C540,180 580,110 620,40"/>
+      </g>
+      <g fill="#FF9E2C">
+        <circle cx="240" cy="150" r="8"/><circle cx="420" cy="140" r="8"/><circle cx="560" cy="180" r="8"/>
+      </g>
+      <g fill="#EFFFF8" font-family="Inter,sans-serif" font-size="15" font-weight="600">
+        <text x="205" y="132">Hialeah</text>
+        <text x="392" y="122">Wynwood</text>
+        <text x="516" y="164">Coral Gables</text>
+      </g>
+    </svg>
+    <div class="areas">
+      <span>Hialeah</span><span>Wynwood</span><span>Coral Gables</span><span>Doral</span><span>Kendall</span><span>Miami Beach</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">OLA<span style="color:var(--mango)">.</span></div>
+  <p style="margin-top:8px; opacity:.75;">Fake brand demo · Sample design by Seba Sites · Prices are examples</p>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* LIQUID MORPH: the blob slowly melts between shapes */
+const blob = document.getElementById('blobPath');
+const shapes = [
+  "M300,60 C410,60 520,150 530,270 C540,390 460,520 320,535 C190,549 75,460 66,330 C57,205 180,60 300,60 Z",
+  "M300,45 C430,70 545,190 520,320 C498,440 430,545 300,540 C175,535 60,455 55,315 C50,180 165,22 300,45 Z",
+  "M300,80 C395,40 540,140 535,285 C530,420 445,510 310,545 C180,578 85,470 70,335 C56,210 190,115 300,80 Z"
+];
+let si = 0;
+setInterval(() => {
+  si = (si + 1) % shapes.length;
+  gsap.to(blob, { attr: { d: shapes[si] }, duration: 3.2, ease: "sine.inOut" });
+}, 3400);
+gsap.to("#heroCan", { y: -12, duration: 2.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
+
+/* KINETIC TYPE: headline words slam in one by one */
+const h1 = document.getElementById('headline');
+h1.innerHTML = h1.innerHTML.split('<br>').map(line =>
+  line.split(' ').map(w => `<span class="word">${w}</span>`).join(' ')
+).join('<br>');
+gsap.from("#headline .word", { y: 60, opacity: 0, rotate: 3, duration: .7, stagger: .13, ease: "power4.out", delay: .15 });
+
+/* Counters */
+document.querySelectorAll('.stat b').forEach(el => {
+  const target = +el.dataset.count;
+  ScrollTrigger.create({
+    trigger: el, start: "top 92%", once: true,
+    onEnter: () => gsap.fromTo(el, { innerText: 0 }, { innerText: target, duration: 1.4, snap: { innerText: 1 }, ease: "power2.out" })
+  });
+});
+
+/* Cards rise on scroll */
+gsap.from(".card", {
+  y: 46, opacity: 0, duration: .8, stagger: .15, ease: "power3.out",
+  scrollTrigger: { trigger: ".cards", start: "top 85%", once: true }
+});
+gsap.from(".story h2, .story p", {
+  y: 30, opacity: 0, duration: .8, stagger: .15, ease: "power3.out",
+  scrollTrigger: { trigger: ".story", start: "top 85%", once: true }
+});
+</script>
+</body>
+</html>
