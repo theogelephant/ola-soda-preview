@@ -54,12 +54,14 @@
   .can .bub{ position:absolute; border-radius:50%; background:rgba(255,255,255,.35); }
   .floaty{ animation:floaty 2.4s ease-in-out infinite alternate; }
   @keyframes floaty{ from{ transform:translateY(0); } to{ transform:translateY(-12px); } }
-  /* STATS: split-flap cards */
-  .stats{ display:flex; justify-content:center; gap:14px; flex-wrap:wrap; padding:30px 5vw 4px; }
-  .flap{ background:var(--ink); color:var(--cream); border-radius:14px; padding:16px 22px 12px; min-width:138px; position:relative; overflow:hidden; }
-  .flap:after{ content:""; position:absolute; left:0; right:0; top:52%; height:2px; background:rgba(255,255,255,.22); }
-  .flap b{ font-family:'DM Serif Display',serif; font-size:40px; display:block; line-height:1; }
-  .flap span{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; opacity:.75; }
+  /* STATS: sliding ticker strip */
+  .ticker{ background:var(--ink); color:var(--cream); overflow:hidden; border-radius:999px; margin:30px auto 0; max-width:660px; padding:13px 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); }
+  .ticker-track{ display:flex; width:max-content; animation:tickslide 16s linear infinite; }
+  .ticker-group{ display:flex; align-items:center; flex:none; }
+  .ticker-group span{ font-weight:800; font-size:15px; letter-spacing:.06em; text-transform:uppercase; padding:0 20px; white-space:nowrap; }
+  .ticker-group i{ width:8px; height:8px; border-radius:50%; background:var(--mango); flex:none; }
+  @keyframes tickslide{ to{ transform:translateX(-50%); } }
   /* FILM (scroll-driven flavor journey) */
   .film{ background:linear-gradient(180deg,var(--cream),#FFE9CF); padding:70px 5vw 80px; text-align:center; }
   .film h2{ font-family:'DM Serif Display',serif; font-size:clamp(32px,6vw,52px); margin-bottom:6px; }
@@ -155,7 +157,7 @@
   }
   @media (prefers-reduced-motion: reduce){
     .reveal{ opacity:1; transform:none; transition:none; }
-    .floaty, h1 .word, .film-name.pop{ animation:none; }
+    .floaty, h1 .word, .film-name.pop, .ticker-track{ animation:none; }
   }
 </style>
 </head>
@@ -209,10 +211,21 @@
         <div class="bub" style="width:18px;height:18px;left:66px;top:205px;"></div>
       </div>
     </div>
-    <div class="stats">
-      <div class="flap"><b data-count="6">0</b><span data-en="Grams of sugar" data-es="Gramos de azúcar">Grams of sugar</span></div>
-      <div class="flap"><b><span data-count="100">0</span>%</b><span data-en="Real fruit" data-es="Fruta de verdad">Real fruit</span></div>
-      <div class="flap"><b data-count="42">0</b><span data-en="Stores in Miami" data-es="Tiendas en Miami">Stores in Miami</span></div>
+    <div class="ticker" aria-label="OLA facts">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span data-en="6g sugar" data-es="6g de azúcar">6g sugar</span><i></i>
+          <span data-en="100% real fruit" data-es="100% fruta real">100% real fruit</span><i></i>
+          <span data-en="42 stores in Miami" data-es="42 tiendas en Miami">42 stores in Miami</span><i></i>
+          <span data-en="Canned cold in Miami" data-es="Enlatada fría en Miami">Canned cold in Miami</span><i></i>
+        </div>
+        <div class="ticker-group" aria-hidden="true">
+          <span data-en="6g sugar" data-es="6g de azúcar">6g sugar</span><i></i>
+          <span data-en="100% real fruit" data-es="100% fruta real">100% real fruit</span><i></i>
+          <span data-en="42 stores in Miami" data-es="42 tiendas en Miami">42 stores in Miami</span><i></i>
+          <span data-en="Canned cold in Miami" data-es="Enlatada fría en Miami">Canned cold in Miami</span><i></i>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -407,22 +420,6 @@ const io = new IntersectionObserver(entries => {
   entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
 }, { threshold: 0.12 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-
-/* Count-up stats */
-function countUp(el) {
-  const target = +el.dataset.count;
-  if (reduced) { el.textContent = target; return; }
-  const t0 = performance.now(), dur = 1300;
-  (function tick(t) {
-    const p = Math.min(1, (t - t0) / dur);
-    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-    if (p < 1) requestAnimationFrame(tick);
-  })(t0);
-}
-const ioCount = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) { countUp(e.target); ioCount.unobserve(e.target); } });
-}, { threshold: 0.4 });
-document.querySelectorAll('[data-count]').forEach(el => ioCount.observe(el));
 
 /* FILM: flavor changes as the section scrolls through (Lynam style) */
 const flavors = [
